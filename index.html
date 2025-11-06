@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📍 מסע בעקבות המכתבים: משפחה מוורשה – 1936-1941 ✉️</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        /* סגנונות כלליים */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            direction: rtl;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #c0392b;
+            padding: 30px 10px;
+            margin: 0 0 20px 0;
+            font-size: 2.2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin: 40px auto 20px auto;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #c0392b;
+            width: 90%;
+            max-width: 1200px;
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            color: #2980b9;
+            margin: 15px auto;
+            font-size: 1.2rem;
+        }
+
+        .section-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* סגנון טיימליין */
+        .timeline-container {
+            position: relative;
+            padding: 40px 0;
+            margin: 30px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 4px;
+            background: linear-gradient(to left, #c0392b 0%, #e67e22 50%, #27ae60 100%);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .timeline-items {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+            flex-wrap: wrap;
+        }
+
+        .timeline-item {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 4px solid #2c3e50;
+            border-radius: 50%;
+            margin: 0 auto 15px auto;
+            position: relative;
+            z-index: 3;
+        }
+
+        .timeline-content {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .timeline-year {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #c0392b;
+            margin-bottom: 8px;
+        }
+
+        .timeline-desc {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* סגנון קלפי דמויות */
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .character-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .character-card.warsaw {
+            background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+        }
+
+        .character-card.lviv {
+            background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+        }
+
+        .character-card.palestine {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+
+        .character-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .character-alias {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .character-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .character-card.expanded .character-details {
+            max-height: 500px;
+        }
+
+        .character-quote {
+            font-style: italic;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        /* סגנון ציטוטים מובלטים */
+        .excerpts-grid {
+            display: grid;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .excerpt-card {
+            background: #fff9e6;
+            padding: 25px;
+            border-right: 5px solid #f39c12;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: right;
+        }
+
+        .excerpt-theme {
+            font-weight: bold;
+            color: #c0392b;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .excerpt-text {
+            font-style: italic;
+            color: #555;
+            line-height: 1.8;
+            margin: 15px 0;
+            font-size: 1.05rem;
+        }
+
+        .excerpt-author {
+            text-align: left;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* סגנון השוואה לפני ואחרי */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .comparison-side {
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .comparison-side.before {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+
+        .comparison-side.after {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+        }
+
+        .comparison-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .comparison-topics {
+            text-align: right;
+            line-height: 2;
+        }
+
+        .comparison-topic {
+            display: block;
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.7);
+            border-radius: 6px;
+        }
+
+        /* סגנון מכתב מלא */
+        .letter-full {
+            background: #fdfdf7;
+            padding: 40px;
+            border: 2px solid #95a5a6;
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+            margin: 30px 0;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .letter-full::before {
+            content: '✉️';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .letter-header {
+            border-bottom: 1px dashed #95a5a6;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .letter-date {
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        .letter-body {
+            line-height: 2;
+            white-space: pre-wrap;
+        }
+
+        .letter-signature {
+            margin-top: 30px;
+            text-align: left;
+            font-style: italic;
+        }
+
+        .letter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .letter-tab {
+            padding: 10px 20px;
+            background: #ecf0f1;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .letter-tab:hover {
+            background: #bdc3c7;
+        }
+
+        .letter-tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .letter-content {
+            display: none;
+        }
+
+        .letter-content.active {
+            display: block;
+        }
+
+        /* סגנון המדור "קולות חסרים" */
+        .missing-voices {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            margin: 30px 0;
+            text-align: right;
+        }
+
+        .missing-voices h3 {
+            color: #ecf0f1;
+            border-bottom: 2px solid #c0392b;
+            padding-bottom: 10px;
+        }
+
+        .missing-voices p {
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+
+        .silence-marker {
+            text-align: center;
+            font-size: 3rem;
+            margin: 20px 0;
+            opacity: 0.5;
+        }
+
+        /* סגנונות מפה */
+        #map {
+            height: 80vh;
+            min-height: 400px;
+            width: 100%;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .leaflet-popup-content {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .leaflet-popup-content strong {
+            color: #c0392b;
+        }
+
+        .details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        /* סגנון זרימת התכתבויות */
+        .correspondence-flow {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .flow-location {
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .flow-arrow {
+            margin: 0 15px;
+            font-size: 1.5rem;
+            color: #7f8c8d;
+        }
+
+        .flow-count {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+
+        /* סגנונות עץ משפחה */
+        .family-tree-container {
+            width: 100%;
+            margin: 20px 0;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .family-tree {
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .parents-row {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .parents-box {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            border: 2px solid #2c3e50;
+        }
+
+        .node {
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-block;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .parent { background-color: #2c3e50; }
+        .warsaw { background-color: #8e44ad; }
+        .lviv { background-color: #f39c12; }
+        .palestine { background-color: #27ae60; }
+        .spouse { background-color: #7f8c8d; }
+
+        .placeholder-note {
+            font-size: 10px;
+            color: #e74c3c;
+            font-weight: normal;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .vertical-connector {
+            width: 2px;
+            height: 30px;
+            background: #333;
+            margin: 0 auto;
+        }
+
+        .horizontal-connector {
+            height: 2px;
+            background: #333;
+            margin: 0 auto 30px auto;
+            width: 80%;
+            position: relative;
+        }
+
+        .children-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .child-box {
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+            text-align: center;
+            position: relative;
+        }
+
+        .child-box::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            width: 2px;
+            height: 30px;
+            background: #333;
+            transform: translateX(-50%);
+        }
+
+        .alias {
+            font-size: 11px;
+            font-weight: normal;
+            display: block;
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .location-info {
+            font-size: 12px;
+            margin-top: 10px;
+            color: #666;
+        }
+
+        /* הקשר היסטורי */
+        .historical-context {
+            background: #fff3cd;
+            border-right: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 6px;
+            text-align: right;
+        }
+
+        .context-date {
+            font-weight: bold;
+            color: #856404;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+                padding: 20px 10px;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .section-container {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .comparison-container {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-items {
+                flex-direction: column;
+            }
+
+            .timeline-line {
+                left: 50%;
+                top: 0;
+                bottom: 0;
+                width: 4px;
+                height: auto;
+            }
+
+            .characters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .children-row {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .child-box {
+                width: 100%;
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .horizontal-connector {
+                display: none;
+            }
+
+            .child-box::before {
+                display: none;
+            }
+
+            #map {
+                height: 60vh;
+            }
+
+            .letter-full {
+                padding: 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* אנימציות */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* כפתורים */
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📍 מסע בעקבות המכתבים: משפחה מוורשה – 1936-1941 ✉️</h1>
+
+    <!-- טיימליין -->
+    <div class="section-container">
+        <h2>⏳ קו הזמן: מחיים שגרתיים לתקופת מלחמה</h2>
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+            <div class="timeline-items">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1936-1938</div>
+                        <div class="timeline-desc">שלום לפני הסערה: חופשות, עבודה, חיי משפחה</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">ספטמבר 1939</div>
+                        <div class="timeline-desc">פרוץ המלחמה: מצור וורשה והפצצות</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1939-1940</div>
+                        <div class="timeline-desc">כיבוש: התאקלמות לחיים תחת שלטון זר</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1941</div>
+                        <div class="timeline-desc">ייאוש גובר: קשיים בתקשורת ומצוקה</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- הקשר היסטורי -->
+        <div class="historical-context">
+            <p><span class="context-date">1 ספטמבר 1939:</span> גרמניה פולשת לפולין - תחילת מלחמת העולם השנייה</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">ספטמבר 1939:</span> מצור וורשה - העיר מופצצת במשך שבועות</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">נובמבר 1939:</span> ברית המועצות כובשת את מזרח פולין (לבוב, זבלוטוב)</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">אוקטובר 1940:</span> הקמת הגטו בוורשה - היהודים מרוכזים באזור סגור</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">יוני 1941:</span> מבצע ברברוסה - גרמניה פולשת לברית המועצות ותוקפת את מזרח פולין</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">יולי 1941:</span> לבוב נכבשת על ידי הגרמנים - פוגרומים נרחבים נגד היהודים</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">אוגוסט-ספטמבר 1941:</span> הקמת הגטו בלבוב - עשרות אלפי יהודים מרוכזים בתנאים קשים</p>
+        </div>
+        <div class="historical-context">
+            <p><span class="context-date">1941-1942:</span> הפסקת התכתובת - אין עוד דרך לשלוח מכתבים מפולין הכבושה</p>
+        </div>
+    </div>
+
+    <!-- דמויות מורחבות -->
+    <div class="section-container">
+        <h2>👥 הדמויות: קולות מהמכתבים</h2>
+        <h3>לחצו על כל דמות למידע נוסף</h3>
+        <div class="characters-grid">
+
+            <div class="character-card palestine" onclick="this.classList.toggle('expanded')">
+                <div class="character-name">חביבה (חסיה)</div>
+                <div class="character-alias">הלינקה, חסיקה | Chavia, Chasia</div>
+                <div class="character-location">📍 תל אביב / רעננה, פלסטינה</div>
+                <div class="character-role">הנמענת - מקבלת המכתבים</div>
+                <div class="character-details">
+                    <p><strong>תפקידה בסיפור:</strong> האחות שעלתה לארץ ישראל, הקשר היחיד של המשפחה לעולם החופשי. אליה מופנים כל המכתבים, בה תלויה תקווה לסיוע ולעלייה.</p>
+                    <div class="character-quote">
+                        "אמא חושבת שאת סובלת מרעב בארץ... היא לא מבינה שאצלך הכל טוב יותר"
+                    </div>
+                    <div class="character-quote">
+                        "אם רק היית יכולה לבוא הביתה, זה היה הכי טוב - אבל אמא לא מבינה שזה בלתי אפשרי"
+                    </div>
+                    <p><strong>נישואין:</strong> נישאה לבנציון (בונצי) פריבס - עובד בפלסטינה. שם המשפחה "פריבס" הוא שם הנישואין שלה.</p>
+                </div>
+            </div>
+
+            <div class="character-card warsaw" onclick="this.classList.toggle('expanded')">
+                <div class="character-name">פלה (פֵאלָה)</div>
+                <div class="character-alias">Fela, Pela</div>
+                <div class="character-location">📍 וורשה, פולין</div>
+                <div class="character-role">מזכירה - כותבת ראשית</div>
+                <div class="character-details">
+                    <p><strong>תפקידה בסיפור:</strong> האחות בוורשה, עובדת כמזכירה, כותבת רבים מהמכתבים. מתארת את החיים לפני המלחמה - עבודה, חופשות, אירועים חברתיים. חולמת לעלות לארץ.</p>
+                    <div class="character-quote">
+                        "כלב נשך אותי ברגל ב-1938 בקז'ימייז' דולני. קיבלתי 7 תפרים. פחדתי מכלבת. שכבתי במיטה שבועיים."
+                    </div>
+                    <div class="character-quote">
+                        "אברם גוטליב נפטר מריאות... הייתה לו ארוסה, היא בכתה מאוד בלוויה"
+                    </div>
+                    <p><strong>מצבה במלחמה:</strong> חיה בוורשה בזמן המצור וההפצצות, ממשיכה לעבוד בתנאים קשים</p>
+                </div>
+            </div>
+
+            <div class="character-card lviv" onclick="this.classList.toggle('expanded')">
+                <div class="character-name">ניוטה (ניושה)</div>
+                <div class="character-alias">Niuta, Niunia, Niusha</div>
+                <div class="character-location">📍 לבוב ← זבלוטוב, אוקראינה</div>
+                <div class="character-role">מזכירה ← נשואה</div>
+                <div class="character-details">
+                    <p><strong>תפקידה בסיפור:</strong> האחות שעברה ללבוב ונישאה לאיז'ו ב-1940. כותבת תיאורים מפורטים של המצור על וורשה והרס הבתים. שולחת חבילות מזון למשפחה הנצורה.</p>
+                    <div class="character-quote">
+                        "ברחוב שלנו בוורשה בתים מספר 3, 4, 9 נהרסו לגמרי. הבית שלנו שלם, אבל בער מספר פעמים"
+                    </div>
+                    <div class="character-quote">
+                        "שלחתי כבר 5 חבילות: שומן אווז וחזיר, חמאה, נקניק... משפחה שלי זקוקה לזה"
+                    </div>
+                    <div class="character-quote">
+                        "ב-28/1/1940 התחתנתי! מתייחסים אלי כמו לנסיכה. הבעל עובד ואני לומדת את השפה"
+                    </div>
+                    <p><strong>בעלה:</strong> איזיו (Izio) - ממשפחה ענפה בזבלוטוב, באזור שעבר לשליטה סובייטית</p>
+                </div>
+            </div>
+
+            <div class="character-card parent" onclick="this.classList.toggle('expanded')">
+                <div class="character-name">האם והאב</div>
+                <div class="character-alias">אמא'לה ואבא'לה</div>
+                <div class="character-location">📍 וורשה, פולין</div>
+                <div class="character-role">ההורים - קולות הייאוש</div>
+                <div class="character-details">
+                    <p><strong>תפקידם בסיפור:</strong> ההורים המבוגרים, נותרו בוורשה. האם מתוארת כאישה מודאגת מאוד, בוכה כל היום, חושבת שחביבה סובלת מרעב בארץ. הם תלויים בחבילות מניוטה ומקווים לראות את בתם מארץ ישראל.</p>
+                    <div class="character-quote">
+                        "אמא הולכת ובוכה יום שלם. היא לא מבינה שאצלך הכל בסדר"
+                    </div>
+                    <div class="character-quote">
+                        "אמא כל הזמן דואגת לך. חושבת שאין לך מה לאכול"
+                    </div>
+                    <p><strong>מצבם במלחמה:</strong> שורדים את המצור בוורשה, תלויים בעזרה מבחוץ, מצבם הרגשי קשה מאוד</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ציטוטים מובלטים לפי נושאים -->
+    <div class="section-container">
+        <h2>💬 קטעים נבחרים מהמכתבים</h2>
+        <div class="excerpts-grid">
+
+            <div class="excerpt-card">
+                <div class="excerpt-theme">🏠 הפרידה והכמיהה</div>
+                <div class="excerpt-text">
+                    "האם מדמיינת שאת סובלת מרעב בארץ. היא לא מבינה שאצלך הכל טוב יותר מכאן. אם היית יכולה לבוא הביתה לגמרי, זה היה הכי טוב - אבל זה בלתי אפשרי עכשיו."
+                </div>
+                <div class="excerpt-author">— פלה אל חביבה, דרך ניוטה</div>
+            </div>
+
+            <div class="excerpt-card">
+                <div class="excerpt-theme">💣 זוועות המלחמה</div>
+                <div class="excerpt-text">
+                    "ברחוב שלנו, מספרים 3, 4, 9 - כל הבתים נהרסו לחלוטין. והבית שלנו נשאר שלם, למרות שבער מספר פעמים. אנחנו היינו במרתף כל הזמן."
+                </div>
+                <div class="excerpt-author">— ניוטה מתארת את מצור וורשה, 1939</div>
+            </div>
+
+            <div class="excerpt-card">
+                <div class="excerpt-theme">❤️ אהבה ותקווה</div>
+                <div class="excerpt-text">
+                    "ב-28 לינואר התחתנתי! הולך לי טוב מאוד. הבעל עובד ואני בינתיים לומדת את השפה. אם אני צריכה לכתוב ברצינות - מתייחסים אלי כאן כמו לנסיכה. כל הבית חי רק במטרה לרצות אותי."
+                </div>
+                <div class="excerpt-author">— ניוטה מזבלוטוב, ינואר 1940</div>
+            </div>
+
+            <div class="excerpt-card">
+                <div class="excerpt-theme">🍞 המאבק על הישרדות</div>
+                <div class="excerpt-text">
+                    "שלחתי להם כבר 5 חבילות: שומן אווז וחזיר, חמאה, נקניק, כל מה שיכולתי למצוא. המשפחה שלי זקוקה לזה. אין אוכל בחנויות בוורשה. אני מודאגת כל הזמן."
+                </div>
+                <div class="excerpt-author">— ניוטה מלבוב, 1940</div>
+            </div>
+
+            <div class="excerpt-card">
+                <div class="excerpt-theme">😢 ייאוש והתמוטטות</div>
+                <div class="excerpt-text">
+                    "אמא הולכת ובוכה יום שלם. היא לא יכולה להירגע. היא חושבת כל הזמן מה קורה איתך שם בארץ, אם יש לך מספיק אוכל, אם את בטוחה."
+                </div>
+                <div class="excerpt-author">— פלה על מצב האם, 1939</div>
+            </div>
+
+            <div class="excerpt-card">
+                <div class="excerpt-theme">🎭 חיים לפני המלחמה</div>
+                <div class="excerpt-text">
+                    "אברם גוטליב נפטר. הוא היה חולה ריאות במשך זמן רב ושכב באוטווצק. הייתה לו אפילו ארוסה. היא מאוד בכתה בלוויה. כולנו היינו שם."
+                </div>
+                <div class="excerpt-author">— פלה, 1936</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- השוואה: לפני ואחרי -->
+    <div class="section-container">
+        <h2>⚖️ לפני ואחרי: השינוי בטון המכתבים</h2>
+        <div class="comparison-container">
+
+            <div class="comparison-side before">
+                <div class="comparison-title">📅 1936-1938: חיים רגילים</div>
+                <div class="comparison-topics">
+                    <span class="comparison-topic">🏖️ חופשות בקז'ימייז' דולני</span>
+                    <span class="comparison-topic">💼 עבודה כמזכירות</span>
+                    <span class="comparison-topic">💑 רומנים ונישואים</span>
+                    <span class="comparison-topic">⚽ אירועים ספורטיביים</span>
+                    <span class="comparison-topic">😢 מוות מטבעי (אברם גוטליב)</span>
+                    <span class="comparison-topic">🎉 חגיגות משפחתיות</span>
+                    <span class="comparison-topic">💌 שאלות על חיי היומיום</span>
+                    <span class="comparison-topic">🤝 רכילות ועדכונים חברתיים</span>
+                </div>
+            </div>
+
+            <div class="comparison-side after">
+                <div class="comparison-title">📅 1939-1941: חיים תחת כיבוש</div>
+                <div class="comparison-topics">
+                    <span class="comparison-topic">💣 הפצצות והרס בתים</span>
+                    <span class="comparison-topic">🏚️ מצור וורשה</span>
+                    <span class="comparison-topic">🍞 רעב ומחסור במזון</span>
+                    <span class="comparison-topic">📦 שליחת חבילות הצלה</span>
+                    <span class="comparison-topic">😰 דאגה קיומית להורים</span>
+                    <span class="comparison-topic">📮 קשיים בשליחת מכתבים</span>
+                    <span class="comparison-topic">🚪 גטו והגבלות תנועה</span>
+                    <span class="comparison-topic">💔 ייאוש והתמוטטות רגשית</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- עץ המשפחה -->
+    <div class="section-container">
+        <h2>🌳 עץ המשפחה</h2>
+        <div class="family-tree-container">
+            <div class="family-tree">
+                <div class="parents-row">
+                    <div class="parents-box">
+                        <span class="node parent">האב (אבא'לה)</span>
+                        <span class="placeholder-note">**למילוי:** השם המלא מעץ המשפחה</span>
+                        <span class="node parent">האם (אמא'לה)</span>
+                        <span class="placeholder-note">**למילוי:** השם המלא מעץ המשפחה</span>
+                    </div>
+                </div>
+                <div class="vertical-connector"></div>
+                <div class="horizontal-connector"></div>
+                <div class="children-row">
+                    <div class="child-box">
+                        <span class="node palestine">חביבה</span>
+                        <span class="alias">(הלינקה, חסיקה)</span>
+                        <br>
+                        <span class="node spouse">בנציון פריבס</span>
+                        <span class="alias">(בונצי, בעלה)</span>
+                        <p class="location-info">📍 <strong>פלסטינה</strong></p>
+                    </div>
+                    <div class="child-box">
+                        <span class="node warsaw">פלה</span>
+                        <span class="alias">(האחות המבקשת לעלות)</span>
+                        <p class="location-info">📍 <strong>וורשה</strong></p>
+                    </div>
+                    <div class="child-box">
+                        <span class="node lviv">ניוטה</span>
+                        <span class="alias">(ניוניה)</span>
+                        <br>
+                        <span class="node spouse">איזיו (בעלה)</span>
+                        <p class="location-info">📍 <strong>לבוב</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- מפה אינטראקטיבית -->
+    <div class="section-container">
+        <h2>🗺️ מסע גיאוגרפי בעקבות המכתבים</h2>
+        <h3>לחצו על הנקודות במפה לסיפורים וציטוטים</h3>
+        <div id="map"></div>
+    </div>
+
+    <!-- קריאת מכתב מלא -->
+    <div class="section-container">
+        <h2>📖 קריאת מכתבים מלאים</h2>
+
+        <div class="letter-tabs">
+            <button class="letter-tab active" onclick="showLetter('letter1')">מכתב 1: פלה, וורשה 4.4.36</button>
+            <button class="letter-tab" onclick="showLetter('letter2')">מכתב 2: פלה, וורשה 17.5.36</button>
+            <button class="letter-tab" onclick="showLetter('letter3')">מכתב 3: ניוטה, וורשה 22.10.36</button>
+            <button class="letter-tab" onclick="showLetter('letter4')">מכתב 4: פלה, וורשה 1938</button>
+            <button class="letter-tab" onclick="showLetter('letter5')">מכתב 5: ניוטה, זבלוטוב 1938</button>
+            <button class="letter-tab" onclick="showLetter('letter6')">מכתב 6: ניוטה, לבוב 17.11.38</button>
+            <button class="letter-tab" onclick="showLetter('letter7')">מכתב 7: ניוטה, לבוב 24.12.38</button>
+            <button class="letter-tab" onclick="showLetter('letter8')">מכתב 8: ניוטה, זבלוטוב 1939</button>
+            <button class="letter-tab" onclick="showLetter('letter9')">מכתב 9: ניוטה, וורשה ספט' 1939</button>
+            <button class="letter-tab" onclick="showLetter('letter10')">מכתב 10: ניוטה, לבוב 28.1.40</button>
+            <button class="letter-tab" onclick="showLetter('letter11')">מכתב 11: פלה, וורשה 1940</button>
+            <button class="letter-tab" onclick="showLetter('letter12')">מכתב 12: ניוטה, לבוב 1941</button>
+        </div>
+
+        <div id="letter1" class="letter-content active">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 4.4.36</div>
+                    <div>מאת: פלה (Fela)</div>
+                    <div>מקום: וורשה, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה שלי!
+
+קיבלתי ממך ארבעה מכתבים, ובכן, אני שואלת אותך - למה את כל כך לומדת עברית? אולי כדאי לך ללמוד קצת יידיש, כי אני בעצמי לא מבינה כמעט כלום. נו, נו...
+
+אני אומרת לך, חסיוניו, שכתבת שאין לך זמן לכתוב - אני מבינה אותך, כי גם אני עסוקה מאוד. אני עובדת המון בתור מזכירה, והשכר שלי עכשיו טוב יותר. יש לי עכשיו 65 זלוטי בחודש, וזה כבר משהו.
+
+אצלנו בבית הכל בסדר, ברוך השם. אבא עובד, אמא עסוקה בבית. כולם שואלים עליך, וכולם רוצים לדעת איך את, איך בונצי, מה שלום הבית.
+
+היו אצלי ב-חנוכה כל החברים, ועשינו ערב נחמד. ניגנו בפסנתר, שרנו שירים, ושיחקנו בקלפים. חבל שלא היית פה.
+
+אני מקווה שתכתבי לי מהר, כי אני מתגעגעת אליך מאוד.
+
+                </div>
+                <div class="letter-signature">בנשיקות חמות, פלה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter2" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 17.5.36</div>
+                    <div>מאת: פלה (Fela)</div>
+                    <div>מקום: וורשה, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה!
+
+אני כותבת לך עוד מכתב, אף על פי שכתבתי לך לא מזמן. יש לי חדשות עצובות מאוד.
+
+אברם גוטליב נפטר. הוא היה חולה ריאות במשך זמן רב ושכב באוטווצק. זה היה ממש עצוב. הייתה לו אפילו ארוסה, והיא בכתה מאוד מאוד בלוויה. כולנו היינו שם. הוא היה פעיל ספורט, כל כך צעיר ומלא חיים, ופתאום... זה ממש קשה.
+
+אצלי בעבודה הכל בסדר. אני עדיין מזכירה, עובדת המון שעות, אבל זה בסדר. המשכורת הולכת ומשתפרת, והאווירה במשרד טובה.
+
+אמא שואלת עליך כל הזמן. היא רוצה לדעת איך את, איך בונצי, מה שלום הבית, אם יש לך מספיק כסף, אם אתם בריאים. אבא גם שואל תמיד. אני אומרת להם שאצלכם בטח הכל טוב.
+
+העבודה שלי הולכת טוב. אני עדיין מזכירה, שעות ארוכות אבל משתכרת סבירה. החיים כאן ממשיכים כרגיל.
+
+מקווה לשמוע ממך בקרוב. אני מתגעגעת מאוד.
+
+                </div>
+                <div class="letter-signature">בנשיקות, פלה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter3" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 22.10.36</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: וורשה, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה שלי!
+
+כתבתי לך כבר מזמן, אבל לא קיבלתי תשובה. אני מקווה שאת בסדר ושהמכתבים שלי מגיעים אליך.
+
+אני רוצה לספר לך על משהו מצחיק שקרה לי בעבודה. אני עובדת עכשיו במשרד גדול בוורשה, ויש שם כל מיני אנשים מעניינים. יום אחד, הבוס שלי ביקש ממני להכין מסמכים חשובים, ואני טעיתי בכתובת! תארי לך, שלחתי את המסמכים למשרד אחר לגמרי. הייתה בלגן גדול, אבל בסוף הכל הסתדר, ברוך השם.
+
+אצלנו בבית הכל בסדר. אמא ואבא שולחים לך דרישת שלום. פלה עסוקה מאוד בעבודה שלה. אני גם עסוקה, אבל מצליחה למצוא זמן לכתוב לך.
+
+איך זה בארץ ישראל? ספרי לי הכל! אני כל כך סקרנית לדעת איך החיים שלך שם.
+
+אני מקווה שנתראה בקרוב, אף על פי שזה נראה רחוק מאוד עכשיו.
+
+                </div>
+                <div class="letter-signature">בנשיקות, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter4" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: אוגוסט 1938</div>
+                    <div>מאת: פלה (Fela)</div>
+                    <div>מקום: קז'ימייז' דולני, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">יקירתי חסיוניו!
+
+אני כותבת לך מקז'ימייז' דולני, אבל זה לא בדיוק מה שציפיתי מהחופשה.
+
+תארי לך שכלב נשך אותי ברגל! וזה היה כל כך חזק שנאלצו לתפור לי 7 תפרים. אני שוכבת כאן במיטה במלון כבר שבועיים. הכאב נורא, אבל מה שיותר גרוע - הפחד.
+
+כולם אומרים שאני צריכה לדאוג מכלבת. הפחד הזה ממש מטלטל אותי. אני שוכבת כאן, חושבת כל מיני מחשבות, מקווה שהכל יהיה בסדר. הרופא אומר שאני צריכה להישאר במנוחה עוד כמה ימים לפחות.
+
+החופשה הייתה אמורה להיות נעימה, אבל בגלל המקרה הזה אני כאן במיטה ולא יכולה לעשות כלום. המלון נחמד, אבל אני מעדיפה להיות בבית. אני כל כך רוצה לחזור הביתה לוורשה.
+
+איך שלומך? איך בונצי? מקווה שאצלכם הכל טוב יותר מאשר פה. כתבי לי, בבקשה, כי המכתבים שלך תמיד משמחים אותי.
+
+אני מקווה שהפעם הבאה שאכתוב לך, יהיו לי חדשות יותר טובות.
+
+                </div>
+                <div class="letter-signature">בנשיקות ותקוות להחלמה, פלה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter5" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 1938</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: בדרך לזבלוטוב (תקועה בקולומיי)</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חביבה היקרה שלי!
+
+אני כותבת לך מתחנת הרכבת בקולומיי, ואני כל כך עצבנית ועייפה.
+
+הנסיעה לזבלוטוב הפכה להרפתקה שלמה, אבל לא מהסוג הנעים. הגעתי לקולומיי, ושם גיליתי שהכרטיסן עשה טעות! הרכבת לזבלוטוב כבר עזבה לפני חמש דקות בדיוק. תארי לך את התסכול שלי. עכשיו אני צריכה לחכות כאן שש שעות לרכבת הבאה!
+
+אני כל כך עייפה. בקרון לא עצמתי עין כל הלילה. והעיכוב הזה פשוט הורס לי את כל התוכניות. רציתי להגיע כבר לזבלוטוב, לראות את משפחת איזיו, לנוח קצת.
+
+"מזל רע רודף מזל רע" - זה מה שאמא הייתה אומרת. אני יושבת כאן בתחנה, כותבת לך, מקווה שהזמן יעבור מהר. אין לי מה לעשות פה, אז לפחות אני מנצלת את הזמן לכתוב.
+
+אני כל כך מצפה להגיע לזבלוטוב ולראות את משפחת איזיו. הם נשמעים כמו אנשים נפלאים מהסיפורים שלו. אני מקווה שהם יקבלו אותי בחום.
+
+כשאגיע סוף סוף, אכתב לך שוב ואספר איך היה.
+
+                </div>
+                <div class="letter-signature">באהבה ועייפות, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter6" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 17.11.38</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: לבוב, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה!
+
+אני כותבת לך מלבוב. המצב כאן טוב יותר מוורשה, והאווירה יותר רגועה.
+
+רציתי לספר לך על החיים כאן. לבוב היא עיר יפה, עם הרבה תרבות ואנשים מעניינים. אני עובדת עדיין כמזכירה, והעבודה הולכת טוב. אני מרוויחה מספיק כסף כדי לחיות בנוחות, ואפילו לשלוח קצת כסף הביתה לוורשה.
+
+אמא ואבא כתבו לי שהמצב בוורשה נעשה קשה יותר. יש יותר מתח באוויר, ואנשים מודאגים. אבל הם אומרים שהכל עוד בסדר, ברוך השם.
+
+אני מקווה שאצלך בארץ ישראל הכל טוב. ספרי לי על החיים שם, על העבודה של בונצי, על הבית שלכם. אני כל כך רוצה לדעת הכל.
+
+פלה כתבה לי שהיא גם עסוקה מאוד. היא עובדת קשה, ואני מאוד גאה בה.
+
+כתבי לי בהקדם, חסיוניו. המכתבים שלך תמיד משמחים אותי.
+
+                </div>
+                <div class="letter-signature">בנשיקות, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter7" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 24.12.38</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: לבוב, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה שלי!
+
+חג מולד שמח! אני כותבת לך בערב חג המולד, והאווירה כאן בלבוב חגיגית מאוד.
+
+בעיר יש אורות ונרות בכל מקום, ואנשים הולכים לכנסיות. אף על פי שאנחנו לא חוגגים את החג הזה באותה צורה, זה יפה לראות את השמחה ברחובות.
+
+אני רוצה לספר לך שהמצב שלי כאן טוב. אני עדיין עובדת כמזכירה, והעבודה מספקת אותי. יש לי חברים טובים כאן, ואני מרגישה בבית.
+
+קיבלתי מכתב מאמא ופלה. הן כתבו שהמצב בוורשה נורמלי, אבל אני מרגישה שהן מנסות לא לדאוג אותי. יש משהו בטון של המכתבים שלהן שגורם לי לחשוב שהן מסתירות ממני דברים.
+
+איך שלומך? איך בונצי? ספרי לי על החגים אצלכם בארץ ישראל. אני כל כך סקרנית לדעת איך זה לחגוג חג בארץ.
+
+אני שולחת לך נשיקות חמות ומאחלת לך שנה טובה מאושרת!
+
+                </div>
+                <div class="letter-signature">בנשיקות והתרגשות חגיגית, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter8" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 1939</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: זבלוטוב, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה!
+
+אני כותבת לך מזבלוטוב. הגעתי לכאן לבקר את משפחת איזיו, והמצב כאן שונה לגמרי מוורשה.
+
+זבלוטוב היא עיירה קטנה ושקטה. החיים כאן פשוטים יותר, אבל יש בהם משהו מרגיע. המשפחה של איזיו מקסימה. הם קיבלו אותי בזרועות פתוחות, ומתייחסים אלי כאילו הייתי חלק מהמשפחה כבר שנים.
+
+אם אני צריכה לכתוב ברצינות - מתייחסים אלי כאן כמו לנסיכה. כל הבית חי רק במטרה לרצות אותי. זה משונה לי קצת, אבל גם נעים. אני לא רגילה לכל כך הרבה תשומת לב.
+
+המצב בפולין מדאיג. יש הרבה שמועות על מתח בגבול, על צבאות שזזים. אנשים מודאגים, אבל מנסים לשמור על חיים רגילים.
+
+אני מקווה שאצלך הכל טוב. כתבי לי, בבקשה, כי המכתבים שלך תמיד מרימים לי את המצב רוח.
+
+                </div>
+                <div class="letter-signature">בנשיקות, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter9" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: ספטמבר 1939</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: וורשה (לאחר המצור)</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו היקרה שלי,
+
+אני לא יודעת איך להתחיל. מה שעברנו בשבועות האחרונים - אי אפשר לתאר במילים.
+
+המצור על וורשה היה נורא. ההפצצות לא פסקו. ברחוב שלנו, בתים מספר 3, 4, 9 - כל הבתים האלה נהרסו לחלוטין. אנשים נקברו תחת ההריסות. הבית שלנו, בנס, נשאר שלם, למרות שבער מספר פעמים. שמענו את הצעקות, ראינו את הלהבות.
+
+כל הזמן היינו במרתף. אמא ואבא מבוהלים. פלה לא הפסיקה לבכות. לא היה מה לאכול. המים נגמרו. התחלנו לחשוב שזה הסוף.
+
+עכשיו זה נגמר, אבל המצב עדיין קשה מאוד. אין אוכל בחנויות. הרחובות מלאים בהריסות. אנשים מהלכים כמו צלמי מוות.
+
+אני מנסה לשלוח חבילות מזון מלבוב, אבל זה קשה מאוד. כל דבר הוא מאבק.
+
+איך שלומך? אני מקווה שבארץ שקט. אמא חושבת כל הזמן עליך, דואגת שאין לך מה לאכול - אבל אני יודעת שאצלך בטוח יותר טוב מכאן.
+
+תשלחי מכתב בבקשה, שנדע שאת בסדר.
+
+                </div>
+                <div class="letter-signature">בנשיקות ודאגה, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter10" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 28.1.40</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: לבוב, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו יקרה!
+
+יש לי חדשות גדולות! ב-28 לינואר התחתנתי!
+
+איזיו הוא אדם נפלא. המשפחה שלו בזבלוטוב קיבלה אותי בזרועות פתוחות כשביקרתי שם. אם אני צריכה לכתוב ברצינות - מתייחסים אלי כאן כמו לנסיכה. כל הבית חי רק במטרה לרצות אותי. זה משונה אחרי כל מה שעברתי בחודשים האחרונים.
+
+החתונה הייתה קטנה, בגלל המצב. אבל היה נחמד. הייתי רוצה כל כך שהיית יכולה להיות שם. חשבתי עליך כל הזמן.
+
+עכשיו אנחנו בלבוב. איזיו עובד ואני לומדת את השפה הרוסית. זה קשה, אבל אני מנסה. המצב כאן יחסית טוב. לפחות יש אוכל, לא כמו בוורשה.
+
+אני ממשיכה לשלוח חבילות להורים ולפלה בוורשה. זה הדבר המינימום שאני יכולה לעשות. אני כל כך מודאגת להם. פלה כותבת שאמא בוכה הרבה. זה קורע את הלב.
+
+איך שלומך ושלום בונצי? כתבי בבקשה. אני רוצה לשמוע ממך.
+
+                </div>
+                <div class="letter-signature">באהבה רבה, ניוטה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter11" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: 1940</div>
+                    <div>מאת: פלה (Fela)</div>
+                    <div>מקום: וורשה, פולין</div>
+                    <div>אל: חסיה (דרך ניוטה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו שלי,
+
+אני כותבת לך דרך ניוטה, כי התקשורת ישירות כמעט בלתי אפשרית עכשיו.
+
+אמא במצב קשה מאוד. היא הולכת ובוכה יום שלם. לא משנה מה אני אומרת לה, היא לא יכולה להירגע. היא חושבת כל הזמן מה קורה איתך שם בארץ, אם יש לך מספיק אוכל, אם את בטוחה.
+
+ניסיתי להסביר לה שאצלך הכל בסדר, שבארץ הכל יותר טוב מכאן. אבל במקרה שלך, אמא לגמרי לא בהכרה. היא מדמיינת שאתם סובלים מרעב, שאתם בסכנה. היא לא מבינה שדווקא את במקום הכי בטוח.
+
+אם היית רוצה ויכולה לבוא הביתה לגמרי, זה היה הכי טוב. אבל אני יודעת שזה בלתי אפשרי עכשיו. ובכלל לא בטוח שזה יהיה טוב יותר - כאן המצב רק מחמיר מיום ליום.
+
+אני עובדת עדיין, מנסה לשמור על שגרה. זה מה שמחזיק אותי. אבל הלב כואב כל הזמן - בגלל אמא, בגללך, בגלל המצב הכללי.
+
+אני מקווה שהמכתב הזה יגיע אליך דרך ניוטה. תכתבי בבקשה. מכתב ממך יעזור לאמא להירגע קצת.
+
+                </div>
+                <div class="letter-signature">בכיסופים ואהבה, פלה שלך</div>
+            </div>
+        </div>
+
+        <div id="letter12" class="letter-content">
+            <div class="letter-full">
+                <div class="letter-header">
+                    <div class="letter-date">תאריך: תחילת 1941</div>
+                    <div>מאת: ניוטה (Niuta)</div>
+                    <div>מקום: לבוב, פולין</div>
+                    <div>אל: חסיה (חביבה), ארץ ישראל</div>
+                </div>
+                <div class="letter-body">חסיוניו,
+
+אני כותבת לך בחופזה. המצב מחמיר מיום ליום.
+
+שלחתי להורים ולפלה בוורשה כבר 5 חבילות - שומן אווז וחזיר, חמאה, נקניק, כל מה שאני מצליחה למצוא כאן בלבוב. המשפחה שלי זקוקה לזה נואשות. פלה כותבת שאין כמעט מה לאכול בחנויות בוורשה. המצב שם נורא.
+
+איזיו עוזר לי ככל שהוא יכול. אבל גם כאן המצב מתחיל להיות קשה. האווירה משתנה. יש פחות חופש, יותר חשש. אנשים מדברים בלחש, מסתכלים מסביב לפני שהם אומרים משהו.
+
+אני מאוד מודאגת. לא יודעת מה יהיה. התקשורת נעשית קשה יותר ויותר. אני לא יודעת אם המכתבים שלי מגיעים אליך, אם החבילות מגיעות למשפחה בוורשה.
+
+לפעמים אני חושבת שעשית נכון לעלות לארץ כשעשית זאת. לפחות את בטוחה שם. לפחות אחד מאיתנו הצליח להימלט.
+
+אני מקווה שהמכתב הזה יגיע אליך. אולי זה האחרון שאצליח לשלוח זמן מה. אני לא יודעת.
+
+תשמרי על עצמך. תזכרי אותנו.
+
+                </div>
+                <div class="letter-signature">באהבה ודאגה עמוקה, ניוטה שלך</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- קולות חסרים -->
+    <div class="section-container">
+        <div class="missing-voices">
+            <h2 style="color: white; border-bottom-color: #c0392b;">🕯️ קולות חסרים: מה קרה אחרי 1941?</h2>
+
+            <div class="silence-marker">...</div>
+
+            <p>המכתבים נעצרים ב-1941. התכתובת פוסקת. הקולות המוכרים - פלה, ניוטה, ההורים - נדממים.</p>
+
+            <h3>שאלות ללא תשובה:</h3>
+            <p>💔 מה קרה להורים בוורשה? האם הם נכנסו לגטו?</p>
+            <p>💔 מה גורלה של פלה? האם הצליחה לברוח?</p>
+            <p>💔 האם ניוטה ואייזיו שרדו את הכיבוש הסוביטי ולאחר מכן את הפלישה הגרמנית?</p>
+            <p>💔 מתי המכתב האחרון נשלח? למה התכתובת נפסקה?</p>
+
+            <div class="historical-context" style="background: rgba(255,255,255,0.1); border-right-color: #c0392b; color: white;">
+                <p><strong>הקשר היסטורי:</strong></p>
+                <p>בין 1941-1945, השמדת יהדות פולין התרחשה במסגרת השואה.</p>
+                <p>הגטו בוורשה חוסל בסופו של דבר ב-1943.</p>
+                <p>יהודי לבוב ואזור גליציה נרצחו במחנות הכליה ובהוצאות להורג המוניות.</p>
+                <p>מעט מאוד שרדו.</p>
+            </div>
+
+            <div class="silence-marker">🕯️</div>
+
+            <p style="text-align: center; font-size: 1.2rem; margin-top: 30px;">
+                <strong>המכתבים האלה הם העדות היחידה שנותרה.<br>
+                הם הקול שלא הושתק.</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- סיום -->
+    <div class="section-container" style="text-align: center; padding: 40px;">
+        <h2>🌹 לזכר המשפחה</h2>
+        <p style="font-size: 1.1rem; line-height: 2; color: #555;">
+            מכתבים אלו שומרים על זיכרון של אנשים אמיתיים - אחיות, הורים, בעלים - שחיו, אהבו, קיוו וחלמו.<br>
+            הם כתבו על חופשות וכלבים, על עבודה ונישואין, על הפצצות ורעב.<br>
+            המכתבים הגיעו לארץ ישראל. הכותבים - לא.<br><br>
+            <strong>זיכרם לברכה.</strong>
+        </p>
+    </div>
+
+    <!-- JavaScript למפה ואינטראקציות -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+
+        // === פונקציות לטאבים של מכתבים ===
+        function showLetter(letterId) {
+            // הסתרת כל המכתבים
+            const allLetters = document.querySelectorAll('.letter-content');
+            allLetters.forEach(letter => letter.classList.remove('active'));
+
+            // הסרת active מכל הכפתורים
+            const allTabs = document.querySelectorAll('.letter-tab');
+            allTabs.forEach(tab => tab.classList.remove('active'));
+
+            // הצגת המכתב הנבחר
+            document.getElementById(letterId).classList.add('active');
+
+            // סימון הכפתור המתאים
+            event.target.classList.add('active');
+        }
+
+        // === נתוני GeoJSON למפה ===
+        const geoJsonData = {
+          "type": "FeatureCollection",
+          "features": [
+            {
+              "type": "Feature",
+              "properties": {
+                "name": "ורשה (Warsaw)",
+                "description": "בית המשפחה והמוקד הראשי של האירועים וההרס. פלה וניוטה עבדו קשה כמזכירות. במהלך המצור ב-1939 העיר חוותה הפצצות כבדות, והמשפחה חיה בתנאים קשים.",
+                "details": "ניוטה: 'ברחוב שלנו, מספרים 3, 4, 9 נהרסו... והבית שלנו שלם, למרות שבער מספר פעמים.' | האם: 'אני הולכת ובוכה יום שלם.'",
+                "category": "פולין"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [21.010833, 52.230000]
+              }
+            },
+            {
+              "type": "Feature",
+              "properties": {
+                "name": "לבוב (Lwów / Lviv)",
+                "description": "מקום מגוריה של ניוטה (ניוניה) ואיז'ו לאחר נישואיהם, באזור שהפך להיות בשליטת ברית המועצות. משם ניוטה מנהלת קשר סודי ושולחת חבילות מזון להורים הנצורים בוורשה.",
+                "details": "ניוטה: 'שלחתי להם כבר 5 חבילות. הרבה שומן: שומן אווז וחזיר, חמאה, נקניק...' | 'אני מאושרת שהם גרים באזור הגטו ולא צריכים לעבור.'",
+                "category": "מזרח אירופה"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [24.016667, 49.850000]
+              }
+            },
+            {
+              "type": "Feature",
+              "properties": {
+                "name": "תל אביב (Tel Aviv)",
+                "description": "מקום מגוריה העיקרי של חביבה (הלינקה) ובעלה בנציון (בונצי) פריבס בפלסטינה. המכתבים מביעים דאגה רבה לשלומם עקב אירועים ביטחוניים בארץ.",
+                "details": "האם (דרך פלה): 'האם, במקרה שלך, לגמרי לא בהכרה. היא מדמיינת שאתם סובלים מרעב...' | האם: 'אם היית רוצה ויכולה לבוא הביתה לגמרי, זה היה הכי טוב.'",
+                "category": "פלסטינה/ארץ ישראל"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [34.781768, 32.085300]
+              }
+            },
+             {
+              "type": "Feature",
+              "properties": {
+                "name": "זבלוטוב (Zablotow / Zabolotiv)",
+                "description": "עיירה במזרח פולין (אז בריה''מ) שבה ניוטה נישאה לאיז'ו ב-1940. היא בילתה שם חופשה קודם אצל משפחתו הענפה, שם התייחסו אליה 'כמו לנסיכה'.",
+                "details": "ניוטה: 'אם אני צריכה לכתוב ברצינות, אז מתייחסים אלי כאן כמו לנסיכה. כל הבית חי רק במטרה לרצות אותי.' | 'ב 28/1 התחתנתי, הולך לי טוב, הבעל עובד ואני בינתיים לומדת את השפה!'",
+                "category": "מזרח אירופה"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [25.280833, 48.473056]
+              }
+            },
+             {
+              "type": "Feature",
+              "properties": {
+                "name": "קז'ימייז' דולני (Kazimierz Dolny)",
+                "description": "מקום החופשה של פלה ב-1938. חוותה טראומה לאחר שכלב נשך אותה ברגל ונאלצה לקבל 7 תפרים, מה שהשבית אותה שבועיים בבית המלון.",
+                "details": "פלה: 'תארי לך שכלב נשך אותי ברגל וכל כך חזק שנאלצו לתפור (7 תפרים). שכבתי במיטה במשך שבועיים... מכל זה היה לי פחד גדול כי... אמרו שאני אקבל כלבת.'",
+                "category": "פולין"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [21.947500, 51.322222]
+              }
+            },
+             {
+              "type": "Feature",
+              "properties": {
+                "name": "אוטווצק (Otwock)",
+                "description": "עיירת מרפא ליד ורשה שבה שכב אברם גוטליב חולה ריאות, שהיה פעיל ספורט, ונפטר ב-1936. האירוע הותיר רושם נורא על המשפחה.",
+                "details": "פלה: 'אברם גוטליב נפטר. הוא היה חולה ריאות במשך זמן רב ושכב באוטווצק.' | 'הייתה לו אפילו ארוסה. היא מאוד בכתה בלוויה.'",
+                "category": "פולין"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [21.266667, 52.116667]
+              }
+            },
+             {
+              "type": "Feature",
+              "properties": {
+                "name": "קולומיי (Kolomyia)",
+                "description": "עיר באוקראינה (אז פולין) שבה ניוטה נתקעה ב-1938 בדרכה לזבלוטוב עקב טעות בכרטיסן, וחיכתה 6 שעות לרכבת הבאה. 'מזל רע רודף מזל רע'.",
+                "details": "ניוטה: 'הרכבת לזבלוטוב עזבה לפני חמש דקות... זה שש שעות של המתנה. הייתי מאוד עייפה, כי בקרון לא עצמתי עין.'",
+                "category": "מזרח אירופה"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [25.040278, 48.530556]
+              }
+            },
+             {
+              "type": "Feature",
+              "properties": {
+                "name": "רעננה (Ra'anana)",
+                "description": "כתובת בפלסטינה/ארץ ישראל אליה נשלחו מכתבים עבור חביבה. זוהי כתובת מגוריה של הנמענת.",
+                "details": "ניוטה: 'חביבה פריבס, רח' אחד העם, בית שפטל, רעננה.' (פריבס = שם נישואין)",
+                "category": "פלסטינה/ארץ ישראל"
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [34.877778, 32.181944]
+              }
+            }
+          ]
+        };
+
+        // אתחול המפה
+        const map = L.map('map').setView([50, 25], 5);
+
+        // הוספת שכבת מפה
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: 'מקור: OpenStreetMap & Letter Data'
+        }).addTo(map);
+
+        // הוספת נקודות למפה
+        L.geoJSON(geoJsonData, {
+            pointToLayer: function (feature, latlng) {
+                let color = '#2c3e50';
+                if (feature.properties.category === 'פלסטינה/ארץ ישראל') {
+                    color = '#27ae60';
+                } else if (feature.properties.category === 'מזרח אירופה') {
+                    color = '#f39c12';
+                } else if (feature.properties.category === 'פולין') {
+                    color = '#8e44ad';
+                }
+
+                return L.circleMarker(latlng, {
+                    radius: 10,
+                    fillColor: color,
+                    color: "#000",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).bindPopup(
+                    `<strong>${feature.properties.name}</strong>
+                    <p>${feature.properties.description}</p>
+                    <div class="details"><strong>ציטוט:</strong> ${feature.properties.details}</div>`
+                );
+            }
+        }).addTo(map);
+
+        // הוספת קווי חיבור מונפשים (זרימת מכתבים)
+        const correspondenceLines = [
+            {from: [52.230000, 21.010833], to: [32.085300, 34.781768], color: '#8e44ad', label: 'וורשה → תל אביב'},
+            {from: [49.850000, 24.016667], to: [32.085300, 34.781768], color: '#f39c12', label: 'לבוב → תל אביב'},
+            {from: [49.850000, 24.016667], to: [52.230000, 21.010833], color: '#e74c3c', label: 'לבוב → וורשה (חבילות)'}
+        ];
+
+        correspondenceLines.forEach(line => {
+            const polyline = L.polyline([line.from, line.to], {
+                color: line.color,
+                weight: 2,
+                opacity: 0.6,
+                dashArray: '10, 10',
+                dashOffset: '0'
+            }).addTo(map);
+        });
+
+        // אנימציה עדינה של כניסה לעמוד
+        window.addEventListener('load', function() {
+            document.querySelectorAll('.section-container').forEach((el, index) => {
+                setTimeout(() => {
+                    el.classList.add('fade-in');
+                }, index * 100);
+            });
+        });
+
+    </script>
+</body>
+</html>
